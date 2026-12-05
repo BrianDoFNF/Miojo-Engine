@@ -76,6 +76,14 @@ jobs:
         working-directory: engine
         run: haxelib run lime build android -final
 
+      - name: Diagnóstico
+        if: failure()
+        working-directory: engine
+        run: |
+          git remote get-url origin
+          git log -1 --format="%h %cd %s"
+          sed -n 245,265p source/states/StoryMenuState.hx
+
       - name: Empacotar código-fonte
         working-directory: engine
         run: zip -qr ../Miojo-Engine-fonte.zip . -x ".git/*" "export/*"
