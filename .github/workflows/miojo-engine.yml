@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       fonte:
-        description: Repositório base com suporte a Android
-        required: true
-        default: https://github.com/MobilePorting/FNF-PsychEngine-Base-Mobile.git
+        description: Repositório base com suporte a Android (opcional)
+        required: false
+        default: ""
 
 jobs:
   construir:
@@ -27,7 +27,20 @@ jobs:
       - name: Clonar base
         env:
           FONTE: ${{ inputs.fonte }}
-        run: git clone --depth 1 "$FONTE" engine
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          for url in "$FONTE" \
+            https://github.com/MobilePorting/FNF-PsychEngine-Mobile.git \
+            https://github.com/ryzen-x7/Psych-Engine-1.0.4-Mobile.git \
+            https://github.com/matthewfro18/FNF-PsychEngine-Mobile.git; do
+            [ -z "$url" ] && continue
+            rm -rf engine
+            if git clone --depth 1 "$url" engine; then
+              echo "Base clonada: $url"
+              exit 0
+            fi
+          done
+          exit 1
 
       - name: Renomear para Miojo Engine
         working-directory: engine
